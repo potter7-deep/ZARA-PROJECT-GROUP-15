@@ -1,0 +1,8 @@
+// Expressions, int -> float conversion, comparisons
+int a = 10 - 4 * 2;
+float f = a;
+float mixed = f * 2 - a;
+int q = -7 / 2;
+int bigger = 3 > 2;
+string s = "zara";
+int same = s == "zara";

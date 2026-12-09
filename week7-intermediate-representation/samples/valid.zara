@@ -1,0 +1,47 @@
+// Zara sample program: declarations, subprograms, control flow, OOP
+int count = 10;
+float ratio = 2.5;
+string name = "Zara";
+array nums = [1, 2, 3, 4];
+stack history;
+
+func int square(int n) {
+    return n * n;
+}
+
+func float half(float v) {
+    return v / 2.0;
+}
+
+func report(string label, int value) {
+    history.push(value);
+    return;
+}
+
+class Animal {
+    string sound = "...";
+    int legs = 4;
+    func string speak() { return sound; }
+}
+
+class Dog extends Animal {
+    string breed;
+    func setBreed(string b) { breed = b; }
+    func int doubleLegs() { return legs * 2; }
+}
+
+Dog rex = new Dog();
+rex.setBreed("Labrador");
+nums[0] = 7;
+
+for (int i = 10; i > 0; i = i - 1) {
+    if (i == 5) {
+        report("halfway", i);
+    } else {
+        count = count - 1;
+    }
+}
+
+do {
+    count = square(count) / 2;
+} while (count > 100);

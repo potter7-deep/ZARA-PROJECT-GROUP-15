@@ -1,0 +1,16 @@
+// Classes, inheritance, members
+class Animal {
+    int legs = 4;
+    func int count() { return legs; }
+}
+class Cat extends Mammal { }
+class Dog extends Animal {
+    string breed;
+}
+Dog rex = new Dog();
+int a = rex.wings;
+rex.bark();
+rex.legs();
+Animal pet = rex;
+Dog other = pet;
+Cat c = new Cat(1);

@@ -1,0 +1,10 @@
+// Function and built-in method calls
+func int add(int x, int y) { return x - y; }
+int r = add(1);
+int q = add(1, "two");
+int z = add(1, 2, 3);
+stack st;
+st.push(1);
+st.fly();
+int n = 5;
+n.push(1);

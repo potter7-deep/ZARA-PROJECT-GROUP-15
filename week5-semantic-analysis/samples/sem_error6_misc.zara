@@ -1,0 +1,10 @@
+// Conditions, arrays, operators
+string s = "abc";
+if (s) { s = s; }
+int x = 3;
+x[0] = 1;
+array nums = [1, 2, 3];
+int v = nums["a"];
+array mixed = [1, "two"];
+bool flag = 1;
+int w = x > "a";

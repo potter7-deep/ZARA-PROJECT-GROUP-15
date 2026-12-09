@@ -1,0 +1,8 @@
+// Type mismatches
+int a = 2.5;
+string s = 10;
+float f = 3;
+int b = "hello" * 2;
+f = s;
+int c = 8 / 0;
+Dog d = new Dog();

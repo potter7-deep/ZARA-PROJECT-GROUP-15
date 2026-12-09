@@ -1,0 +1,23 @@
+// Classes, inheritance, fields, methods, virtual dispatch, stacks
+class Animal {
+    int legs = 4;
+    string sound = "...";
+    func string speak() { return sound; }
+    func int legCount() { return legs; }
+}
+class Dog extends Animal {
+    string breed;
+    func string speak() { return "Woof"; }
+    func setBreed(string b) { breed = b; }
+    func int doubleLegs() { return legs * 2; }
+}
+Dog rex = new Dog();
+rex.setBreed("Labrador");
+Animal pet = rex;
+string heard = pet.speak();
+int feet = rex.doubleLegs();
+stack st;
+st.push(7);
+st.push(8);
+int top = st.pop();
+int left = st.size();

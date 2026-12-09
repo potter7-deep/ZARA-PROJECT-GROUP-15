@@ -1,0 +1,18 @@
+// Constant folding, int -> float conversion, call / array / member postfix
+int a = 10 - 4 * 2;
+float f = 10 - 4 * 2;
+int q = 7 / 2;
+int n = -7 / 2;
+float h = 7 / 2.0;
+float r = 2.5;
+float mixed = r * 2 - a;
+int gt = 3 > 2;
+string s = "zara";
+int same = s == "zara";
+
+func float scale(float v, int k) { return v * k; }
+float big = scale(2, 3);
+
+array xs = [1, 2, 3];
+float first = xs[0];
+array ys = [1, 2.5];
