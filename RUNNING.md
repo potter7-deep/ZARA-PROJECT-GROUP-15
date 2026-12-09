@@ -1,0 +1,53 @@
+# How to run Zara
+
+Requires Python 3.8 or newer. No packages to install. Run every command from the repository root.
+
+## 1. Write a program
+
+Save it in a `.zara` file, e.g. `hello.zara`:
+
+```
+// Recursion, if / else, calls
+func int fact(int n) {
+    if (n > 1) { return n * fact(n - 1); }
+    return 1;
+}
+int result = fact(5);
+```
+
+Language summary: types `int float string array stack` (or a class name); operators
+`=  ==  *  /  -  >` only (there is no `+` or `<`); `if/else`, `do { } while ( );`,
+`for ( ; ; )`; `func [type] name(params) { }`; `class A extends B { fields, methods }`;
+`new A()`; arrays `[1, 2]`, `a[0]`; stacks `st.push(x)`. Zara has no print statement, so
+`run` shows the final value of every global variable.
+
+## 2. Run it
+
+    python zara.py run FILE
+
+    $ python zara.py run week7-intermediate-representation/samples/factorial.zara
+    final values of global variables:
+      result = 120
+
+## 3. Other stages
+
+| Command | What it does |
+|---------|--------------|
+| `python zara.py tokens FILE` | Week 2: tokens and lexical errors |
+| `python zara.py parse FILE [--lr] [--tree]` | Weeks 3-4: syntax check, recursive descent or `--lr` (bottom-up); `--tree` prints the tree |
+| `python zara.py check FILE [--symbols]` | Week 5: types, names, calls, returns, classes |
+| `python zara.py ir FILE [--table]` | Week 7: three-address code (`--table` shows quadruples) |
+| `python zara.py run FILE` | Compile and execute the code |
+| `python zara.py test` | All unit tests (every week plus repository checks) |
+| `python zara.py demo` | Every week's demo on its sample programs |
+
+Errors are printed with line (and column) numbers and the command exits with status 1.
+Try `python zara.py check week5-semantic-analysis/samples/sem_error2_types.zara`.
+
+## 4. Per-week tools
+
+Each folder has its own script and README, run from inside that folder:
+`week1-4/main.py` (`symtable`, `lex`, `parse`, `lr`, `lrdemo`, `all`), `semantic_main.py`,
+`sdt_main.py` (`--sdd`, `--tree`), `ir_main.py` (`--table`, `--run`).
+Weeks 6 and 7 translate to postfix and three-address code respectively; code generation
+(weeks 8-11) is not written yet.
