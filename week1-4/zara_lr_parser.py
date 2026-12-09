@@ -32,7 +32,7 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Set, Tuple
 
 from zara_lexer import Lexer, Token
-from zara_parser import Node
+from zara_parser import Node, _found
 
 # --------------------------------------------------------------------------
 # Grammar.  "lhs -> sym sym ..." ; "eps" alone is the empty production;
@@ -146,6 +146,8 @@ class Tables:
         self.goto: Dict[Tuple[int, str], int] = {}
         self.conflicts: List[str] = []
         self.n_states = 0
+        self.states: List[frozenset] = []
+        self.follow: Dict[str, Set[str]] = {}
 
 
 def _first_follow() -> Dict[str, Set[str]]:
@@ -231,6 +233,7 @@ def build_tables() -> Tables:
     follow = _first_follow()
     t = Tables()
     t.n_states = len(states)
+    t.states, t.follow = states, follow
 
     def put(state: int, tok: str, new: Tuple[str, int]) -> None:
         old = t.action.get((state, tok))
@@ -289,6 +292,28 @@ def _resolve(t: Tables, state: int, tok: str, a: Tuple[str, int], b: Tuple[str, 
 # --------------------------------------------------------------------------
 # The parser driver
 # --------------------------------------------------------------------------
+# (rule, expected terminal) -> phrase used in "Expected 'X' <phrase>, found ..."
+CONTEXT = {
+    ("ifStmt", "("): "after 'if'",
+    ("ifStmt", ")"): "after if condition",
+    ("doWhile", "while"): "after do-body",
+    ("doWhile", "("): "after 'while'",
+    ("doWhile", ")"): "after do-while condition",
+    ("doWhile", ";"): "after do-while",
+    ("forStmt", "("): "after 'for'",
+    ("forCond", ";"): "after for-condition",
+    ("forStmt", ";"): "after for-condition",
+    ("forStmt", ")"): "after for-clauses",
+    ("returnStmt", ";"): "after return",
+    ("varDecl", ";"): "after variable declaration",
+    ("stmt", ";"): "after expression",
+    ("funcDecl", "("): "after function name",
+    ("funcDecl", ")"): "after parameters",
+    ("classBody", "}"): "to close class body",
+    ("block", "}"): "to close block",
+}
+
+
 class LRParseError(Exception):
     def __init__(self, message: str, token: Token) -> None:
         self.message, self.token = message, token
@@ -320,7 +345,7 @@ class LRParser:
                         else f"reduce {prod_str(act[1])}" if act[0] == "reduce" else "accept")
                 trace.append(f"{' '.join(names[-8:]) or '·':<40} | {la:<6} | {what}")
             if act is None:
-                raise LRParseError(self._message(states[-1], tok), tok)
+                raise LRParseError(self._message(self._settle(states), tok), tok)
             kind, arg = act
             if kind == "shift":
                 states.append(arg)
@@ -353,11 +378,35 @@ class LRParser:
             if not ok:
                 raise LRParseError("Invalid assignment target", tok)
 
+    def _settle(self, states: List[int]) -> int:
+        """SLR only notices some errors after pending reductions; perform the unambiguous
+        ones (default reductions, on a copy of the stack) so the error is reported in the most informative state."""
+        states = list(states)
+        for _ in range(200):                      # guard against epsilon-reduction loops
+            row = [v for (s, _), v in self.t.action.items() if s == states[-1]]
+            prods = {v[1] for v in row if v[0] == "reduce"}
+            if len(prods) != 1:
+                break
+            lhs, rhs, _ = PRODUCTIONS[prods.pop()]
+            if rhs:
+                del states[-len(rhs):]
+            states.append(self.t.goto[(states[-1], lhs)])
+        return states[-1]
+
     def _message(self, state: int, tok: Token) -> str:
+        """Prefer the recursive-descent style "Expected 'X' after <context>, found Y"."""
         expected = sorted(a for (s, a) in self.t.action if s == state)
-        found = "end of file" if tok.kind == "EOF" else f"'{tok.value}'"
+        for p, dot in sorted(self.t.states[state]):
+            lhs, rhs, _ = PRODUCTIONS[p]
+            if lhs == "expr":                       # operators are always acceptable; not informative
+                continue
+            wanted = [rhs[dot]] if dot < len(rhs) and rhs[dot] not in NONTERMINALS else \
+                sorted(self.t.follow[lhs]) if dot == len(rhs) else []
+            for sym in wanted:
+                if (lhs, sym) in CONTEXT:
+                    return f"Expected '{sym}' {CONTEXT[(lhs, sym)]}, found {_found(tok)}"
         shown = ", ".join(expected[:8]) + (", ..." if len(expected) > 8 else "")
-        return f"Unexpected {found}; expected one of: {shown}"
+        return f"Unexpected {_found(tok)}; expected one of: {shown}"
 
 
 _PARSER: Optional[LRParser] = None
