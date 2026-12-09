@@ -1,0 +1,19 @@
+// Inheritance, field initialization, overriding, and virtual method dispatch
+class Animal {
+    int legs = 4;
+    func string speak() { return "unknown"; }
+    func string introduce() { return speak(); }
+}
+
+class Dog extends Animal {
+    string name = "Zara";
+    func string speak() { return "woof"; }
+    func string getName() { return name; }
+}
+
+Dog dog = new Dog();
+Animal animal = dog;
+string sound = animal.speak();
+string introduction = animal.introduce();
+int legs = dog.legs;
+string name = dog.getName();

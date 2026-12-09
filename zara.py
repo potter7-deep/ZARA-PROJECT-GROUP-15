@@ -6,6 +6,8 @@
     python zara.py tokens FILE            lexer output
     python zara.py parse  FILE [--lr] [--tree]   syntax check (recursive descent, or --lr bottom-up)
     python zara.py ir     FILE            print the three-address code (add --table for quadruples)
+    python zara.py optimize FILE [--run]  Week 8: optimize IR and optionally execute it
+    python zara.py oop FILE               Week 9: show class layout and execute OOP features
     python zara.py test                   run the unit tests of every week
     python zara.py demo                   run every week's demo
 
@@ -22,11 +24,13 @@ for week in sorted(ROOT.glob("week*-*")):
 TESTS = [("week1-symbol-table", "test_symbols"), ("week2-lexical-analysis", "test_lexer"),
          ("week3-recursive-descent-parser", "test_parser"), ("week4-bottom-up-parser", "test_lr_parser"),
          ("week5-semantic-analysis", "test_semantic"),
-         ("week6-syntax-directed-translation", "test_sdt"), ("week7-intermediate-representation", "test_ir")]
+         ("week6-syntax-directed-translation", "test_sdt"), ("week7-intermediate-representation", "test_ir"),
+         ("week8-code-optimization", "test_optimizer"), ("week9-object-oriented-code", "test_oop")]
 DEMOS = [("week1-symbol-table", "symtable_main.py"), ("week2-lexical-analysis", "lex_main.py"),
          ("week3-recursive-descent-parser", "parse_main.py"), ("week4-bottom-up-parser", "lr_main.py"),
          ("week5-semantic-analysis", "semantic_main.py"),
-         ("week6-syntax-directed-translation", "sdt_main.py"), ("week7-intermediate-representation", "ir_main.py")]
+         ("week6-syntax-directed-translation", "sdt_main.py"), ("week7-intermediate-representation", "ir_main.py"),
+         ("week8-code-optimization", "opt_main.py"), ("week9-object-oriented-code", "oop_main.py")]
 
 
 def read(path: str) -> str:
@@ -87,6 +91,56 @@ def cmd_ir(path, flags) -> int:
     return 0
 
 
+def cmd_optimize(path, flags) -> int:
+    from ir_interpreter import IRInterpreter, IRRuntimeError
+    from zara_ir import compile_to_ir
+    from zara_optimizer import optimize_program
+    program, errors = compile_to_ir(read(path))
+    if program is None:
+        return fail(errors)
+    optimized, stats = optimize_program(program)
+    print("== Before optimization")
+    print(program.pretty())
+    print("\n== After optimization")
+    print(optimized.pretty())
+    print(
+        "\nOptimization summary: "
+        f"{stats.constants_folded} folded, "
+        f"{stats.dead_instructions_removed} dead instruction(s) removed, "
+        f"{stats.loop_invariants_hoisted} loop invariant(s) hoisted, "
+        f"{stats.unreachable_instructions_removed} unreachable instruction(s) removed."
+    )
+    print(f"Instruction count: {program.instruction_count()} -> {optimized.instruction_count()}")
+    if "--run" in flags:
+        try:
+            result = IRInterpreter(optimized).run()
+        except IRRuntimeError as exc:
+            print(f"runtime error: {exc}")
+            return 1
+        print("\nFinal values of global variables:")
+        for name, value in result.items():
+            print(f"  {name} = {value!r}")
+    return 0
+
+
+def cmd_oop(path, flags) -> int:
+    from ir_interpreter import IRInterpreter, IRRuntimeError
+    from zara_oop import compile_oop, format_class_report
+    program, errors = compile_oop(read(path))
+    if program is None:
+        return fail(errors)
+    print(format_class_report(program))
+    try:
+        result = IRInterpreter(program).run()
+    except IRRuntimeError as exc:
+        print(f"runtime error: {exc}")
+        return 1
+    print("\nFinal values of global variables:")
+    for name, value in result.items():
+        print(f"  {name} = {value!r}")
+    return 0
+
+
 def cmd_run(path, flags) -> int:
     from ir_interpreter import IRInterpreter, IRRuntimeError
     from zara_ir import compile_to_ir
@@ -121,7 +175,15 @@ def cmd_demo(*_) -> int:
     return 1 if status else 0
 
 
-FILE_COMMANDS = {"run": cmd_run, "check": cmd_check, "tokens": cmd_tokens, "parse": cmd_parse, "ir": cmd_ir}
+FILE_COMMANDS = {
+    "run": cmd_run,
+    "check": cmd_check,
+    "tokens": cmd_tokens,
+    "parse": cmd_parse,
+    "ir": cmd_ir,
+    "optimize": cmd_optimize,
+    "oop": cmd_oop,
+}
 
 
 def main(argv) -> int:

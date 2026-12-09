@@ -19,6 +19,8 @@ the commands to run it, and each later week reuses the earlier modules.
 | `week5-semantic-analysis/` | Semantic analysis | Type checking, name resolution, call/return/class checks (`ztypes.py`, `zara_semantic.py`) |
 | `week6-syntax-directed-translation/` | Syntax-directed translation | Attribute-based translation of the AST (`zara_sdt.py`) |
 | `week7-intermediate-representation/` | Intermediate code | Three-address code generator plus an interpreter to run it (`zara_ir.py`, `ir_interpreter.py`) |
+| `week8-code-optimization/` | Code optimization | Constant folding, dead-code removal, and loop-invariant code motion (`zara_optimizer.py`) |
+| `week9-object-oriented-code/` | Object-oriented code | Class hierarchy report and tests for inheritance, object creation, and method dispatch (`zara_oop.py`) |
 
 ## Running the tests
 
@@ -33,12 +35,12 @@ Or one folder at a time:
     cd week5-semantic-analysis && python -m unittest test_semantic
     cd week6-syntax-directed-translation && python -m unittest test_sdt
     cd week7-intermediate-representation && python -m unittest test_ir
+    cd week8-code-optimization && python -m unittest test_optimizer
+    cd week9-object-oriented-code && python -m unittest test_oop
 
-## Planned folders
+## Upcoming folders
 
 Each later weekly assignment goes in its own folder:
 
-- `week8-code-optimization/`
-- `week9-object-oriented-code/`
 - `week10-code-generation/`
 - `week11-error-handling/`
