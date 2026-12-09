@@ -6,6 +6,8 @@ classes with inheritance). This repository builds its compiler one stage per
 week, in Python 3.8+ with no dependencies. Each folder has its own README with
 the commands to run it, and each later week reuses the earlier modules.
 
+**To run a program, see [RUNNING.md](RUNNING.md):** `python zara.py run FILE`.
+
 ## Project folders
 
 | Folder | Stage | Contents |
@@ -16,6 +18,10 @@ the commands to run it, and each later week reuses the earlier modules.
 | `week7-intermediate-representation/` | Intermediate code | Three-address code generator plus an interpreter to run it (`zara_ir.py`, `ir_interpreter.py`) |
 
 ## Running the tests
+
+    python zara.py test        # everything
+
+Or one folder at a time:
 
     cd week1-4 && python -m unittest test_zara
     cd week5-semantic-analysis && python -m unittest test_semantic

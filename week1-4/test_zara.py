@@ -142,7 +142,7 @@ class BottomUpParserTests(unittest.TestCase):
         self.assertIn("line 2, col 11", errs[0])
 
     def test_error_messages_match_recursive_descent(self):
-        for name in ("invalid1", "invalid2", "invalid3", "invalid4"):
+        for name in ("invalid1", "invalid2", "invalid3", "invalid4", "invalid5"):
             with open(f"samples/{name}.zara") as fh:
                 src = fh.read()
             self.assertEqual(parse_source_lr(src)[1], parse_source(src)[1], name)

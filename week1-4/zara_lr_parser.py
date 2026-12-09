@@ -314,6 +314,11 @@ CONTEXT = {
 }
 
 
+MEMBER_ITEM = (next(i for i, p in enumerate(PRODUCTIONS) if p[:2] == ("members", ("members", "member"))), 1)
+
+CLASS_OPEN_ITEM = (next(i for i, p in enumerate(PRODUCTIONS) if p[0] == "classBody"), 1)
+
+
 class LRParseError(Exception):
     def __init__(self, message: str, token: Token) -> None:
         self.message, self.token = message, token
@@ -335,6 +340,7 @@ class LRParser:
         states = [0]
         nodes: List[Node] = []
         names: List[str] = []
+        starts: List[Token] = []          # first token of each stack symbol (for error positions)
         pos = 0
         while True:
             tok = tokens[pos]
@@ -345,23 +351,29 @@ class LRParser:
                         else f"reduce {prod_str(act[1])}" if act[0] == "reduce" else "accept")
                 trace.append(f"{' '.join(names[-8:]) or '·':<40} | {la:<6} | {what}")
             if act is None:
+                bad = self._bad_class_member(states, names, starts, tok)
+                if bad:
+                    raise LRParseError(*bad)
                 raise LRParseError(self._message(self._settle(states), tok), tok)
             kind, arg = act
             if kind == "shift":
                 states.append(arg)
                 nodes.append(Node("Token", tok.value if tok.kind != "EOF" else "$", line=tok.line))
+                starts.append(tok)
                 names.append(la)
                 pos += 1
             elif kind == "reduce":
                 lhs, rhs, _ = PRODUCTIONS[arg]
                 n = len(rhs)
                 kids = nodes[len(nodes) - n:] if n else []
+                first = starts[len(starts) - n] if n else tok
                 if n:
-                    del states[-n:], nodes[-n:], names[-n:]
+                    del states[-n:], nodes[-n:], names[-n:], starts[-n:]
                 self._check_assignment(lhs, rhs, kids, tok)
                 line = kids[0].line if kids else tok.line
                 nodes.append(Node(lhs, children=kids, line=line))
                 names.append(lhs)
+                starts.append(first)
                 states.append(t.goto[(states[-1], lhs)])
             else:
                 return nodes[0]
@@ -377,6 +389,21 @@ class LRParser:
                 or (len(target.children) == 4 and target.children[1].value == "[")
             if not ok:
                 raise LRParseError("Invalid assignment target", tok)
+
+    def _bad_class_member(self, states, names, starts, tok):
+        """Same diagnosis as the recursive-descent parser for a class-body entry that is
+        neither a field (`type ID ...`) nor a method (`func ...`), e.g. `x = 5;`."""
+        for depth in (0, 1):
+            i = len(states) - 1 - depth
+            if i < 0 or not ({MEMBER_ITEM, CLASS_OPEN_ITEM} & self.t.states[states[i]]):
+                continue
+            if depth == 1 and not (names[-1] == "ID" and terminal_of(tok) != "ID"):
+                continue
+            if depth == 0 and terminal_of(tok) in ("}", "func", "TYPE", "ID"):
+                continue
+            first = starts[i] if depth == 1 else tok
+            return (f"Only fields and methods are allowed in a class body, found {_found(first)}", first)
+        return None
 
     def _settle(self, states: List[int]) -> int:
         """SLR only notices some errors after pending reductions; perform the unambiguous
@@ -405,6 +432,8 @@ class LRParser:
             for sym in wanted:
                 if (lhs, sym) in CONTEXT:
                     return f"Expected '{sym}' {CONTEXT[(lhs, sym)]}, found {_found(tok)}"
+        if {"INT", "ID", "("} <= set(expected) and "TYPE" not in expected:
+            return f"Expected an expression, found {_found(tok)}"
         shown = ", ".join(expected[:8]) + (", ..." if len(expected) > 8 else "")
         return f"Unexpected {_found(tok)}; expected one of: {shown}"
 
