@@ -21,6 +21,6 @@ for week in sorted(ROOT.glob("week*-*")):
     if not week.is_dir():
         continue
     _add(week)
-    for sub in week.iterdir():         # in case week 1-4 was pushed inside a sub-folder
+    for sub in week.iterdir():         # in case a week was pushed inside a sub-folder
         if sub.is_dir() and (sub / "zara_parser.py").exists():
             _add(sub)

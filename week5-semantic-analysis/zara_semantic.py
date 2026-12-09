@@ -31,7 +31,7 @@ Annotations left on the AST for the later phases (weeks 6 and 7)
 """
 from __future__ import annotations
 
-import _paths  # noqa: F401  (makes the week 1-4 modules importable)
+import _paths  # noqa: F401  (makes the weeks 1-4 modules importable)
 
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple

@@ -46,8 +46,18 @@ Try `python zara.py check week5-semantic-analysis/samples/sem_error2_types.zara`
 
 ## 4. Per-week tools
 
-Each folder has its own script and README, run from inside that folder:
-`week1-4/main.py` (`symtable`, `lex`, `parse`, `lr`, `lrdemo`, `all`), `semantic_main.py`,
-`sdt_main.py` (`--sdd`, `--tree`), `ir_main.py` (`--table`, `--run`).
+Each folder has its own script and README, run from inside that folder (add `all` to run
+its samples):
+
+| Folder | Script |
+|--------|--------|
+| `week1-symbol-table` | `python symtable_main.py` |
+| `week2-lexical-analysis` | `python lex_main.py FILE` |
+| `week3-recursive-descent-parser` | `python parse_main.py FILE [--ast]` |
+| `week4-bottom-up-parser` | `python lr_main.py FILE [--tree]`, `python lr_main.py lrdemo` |
+| `week5-semantic-analysis` | `python semantic_main.py FILE [--symbols] [--types]` |
+| `week6-syntax-directed-translation` | `python sdt_main.py FILE [--tree]`, `--sdd` |
+| `week7-intermediate-representation` | `python ir_main.py FILE [--table] [--run]` |
+
 Weeks 6 and 7 translate to postfix and three-address code respectively; code generation
 (weeks 8-11) is not written yet.
