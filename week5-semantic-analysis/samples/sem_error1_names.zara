@@ -1,0 +1,6 @@
+// Undeclared names and redeclaration
+int count = 1;
+int count = 2;
+total = count - 1;
+int y = ghost * 2;
+missing(3);

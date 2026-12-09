@@ -1,0 +1,9 @@
+// Statement-level translation: if / do-while / for / return
+func int abs(int n) {
+    if (n > 0) { return n; } else { return -n; }
+}
+int total = 0;
+for (int i = 3; i > 0; i = i - 1) {
+    total = total - abs(i);
+}
+do { total = total - 1; } while (total > 0);

@@ -1,0 +1,11 @@
+// Return statements
+func int noReturn(int x) {
+    int y = x;
+}
+func int wrongType() { return "text"; }
+func void_like() { return 5; }
+func int emptyReturn() { return; }
+func int onlyIf(int x) {
+    if (x > 0) { return 1; }
+}
+return 3;

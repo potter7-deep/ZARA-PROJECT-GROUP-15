@@ -1,0 +1,8 @@
+// for and do-while loops, arrays (Zara has no '+', so x - -1 means x + 1)
+array nums = [3, 1, 4, 1, 5];
+int total = 0;
+for (int i = 0; nums.length() > i; i = i - -1) {
+    total = total - -nums[i];
+}
+int count = 3;
+do { count = count - 1; } while (count > 0);
