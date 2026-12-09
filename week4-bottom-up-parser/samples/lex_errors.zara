@@ -1,0 +1,7 @@
+int total = 5 + 3;
+float bad = 1.2.3;
+int 9lives = 4;
+string s = "never closed;
+int ok = 1 < 2;
+float f = 2.5#;
+/* block comment that never ends

@@ -19,9 +19,13 @@ ROOT = Path(__file__).resolve().parent
 for week in sorted(ROOT.glob("week*-*")):
     sys.path.append(str(week))
 
-TESTS = [("week1-4", "test_zara"), ("week5-semantic-analysis", "test_semantic"),
+TESTS = [("week1-symbol-table", "test_symbols"), ("week2-lexical-analysis", "test_lexer"),
+         ("week3-recursive-descent-parser", "test_parser"), ("week4-bottom-up-parser", "test_lr_parser"),
+         ("week5-semantic-analysis", "test_semantic"),
          ("week6-syntax-directed-translation", "test_sdt"), ("week7-intermediate-representation", "test_ir")]
-DEMOS = [("week1-4", "main.py"), ("week5-semantic-analysis", "semantic_main.py"),
+DEMOS = [("week1-symbol-table", "symtable_main.py"), ("week2-lexical-analysis", "lex_main.py"),
+         ("week3-recursive-descent-parser", "parse_main.py"), ("week4-bottom-up-parser", "lr_main.py"),
+         ("week5-semantic-analysis", "semantic_main.py"),
          ("week6-syntax-directed-translation", "sdt_main.py"), ("week7-intermediate-representation", "ir_main.py")]
 
 
@@ -110,9 +114,11 @@ def cmd_test(*_) -> int:
 
 
 def cmd_demo(*_) -> int:
+    status = 0
     for folder, script in DEMOS:
-        subprocess.run([sys.executable, script, "all"], cwd=ROOT / folder, check=False)
-    return 0
+        print(f"\n##### {folder}")
+        status |= subprocess.run([sys.executable, script, "all"], cwd=ROOT / folder).returncode
+    return 1 if status else 0
 
 
 FILE_COMMANDS = {"run": cmd_run, "check": cmd_check, "tokens": cmd_tokens, "parse": cmd_parse, "ir": cmd_ir}

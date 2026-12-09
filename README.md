@@ -12,7 +12,10 @@ the commands to run it, and each later week reuses the earlier modules.
 
 | Folder | Stage | Contents |
 |--------|-------|----------|
-| `week1-4/` | Front-end | Symbol table, regex lexer, recursive-descent parser (builds the AST used by later weeks), and a table-driven SLR(1) shift-reduce parser that reports and resolves grammar conflicts |
+| `week1-symbol-table/` | Symbol table | Scoped symbol table: add / update / search / retrieve (`zara_symbols.py`) |
+| `week2-lexical-analysis/` | Lexical analysis | Regex lexer with lexical error detection (`zara_lexer.py`) |
+| `week3-recursive-descent-parser/` | Top-down parsing | Recursive-descent parser; builds the AST used by later weeks (`zara_parser.py`) |
+| `week4-bottom-up-parser/` | Bottom-up parsing | Table-driven SLR(1) shift-reduce parser that reports and resolves grammar conflicts (`zara_lr_parser.py`) |
 | `week5-semantic-analysis/` | Semantic analysis | Type checking, name resolution, call/return/class checks (`ztypes.py`, `zara_semantic.py`) |
 | `week6-syntax-directed-translation/` | Syntax-directed translation | Attribute-based translation of the AST (`zara_sdt.py`) |
 | `week7-intermediate-representation/` | Intermediate code | Three-address code generator plus an interpreter to run it (`zara_ir.py`, `ir_interpreter.py`) |
@@ -23,7 +26,10 @@ the commands to run it, and each later week reuses the earlier modules.
 
 Or one folder at a time:
 
-    cd week1-4 && python -m unittest test_zara
+    cd week1-symbol-table && python -m unittest test_symbols
+    cd week2-lexical-analysis && python -m unittest test_lexer
+    cd week3-recursive-descent-parser && python -m unittest test_parser
+    cd week4-bottom-up-parser && python -m unittest test_lr_parser
     cd week5-semantic-analysis && python -m unittest test_semantic
     cd week6-syntax-directed-translation && python -m unittest test_sdt
     cd week7-intermediate-representation && python -m unittest test_ir
