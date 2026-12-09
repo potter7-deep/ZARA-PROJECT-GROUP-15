@@ -2,7 +2,7 @@
 
 ## Project folders
 
-- `week1-4/` — integrated symbol table, lexer, parser, tests, and
+- `week1-4-front-end/` — integrated symbol table, lexer, parser, tests, and
   sample Zara programs produced in Weeks 1–4.
 - `week5-semantic-analysis/` — semantic analysis work and type definitions.
 

@@ -3,6 +3,8 @@
     python main.py symtable            Week 1 - symbol table demo
     python main.py lex FILE            Week 2 - print tokens / lexical errors
     python main.py parse FILE [--ast]  Week 3 - parse a file (optionally print the AST)
+    python main.py lr FILE [--tree]    Week 4 - bottom-up (shift-reduce) parse of a file
+    python main.py lrdemo              Week 4 - parse trace, conflicts and how they are resolved
     python main.py all                 run every demo on the files in samples/
 """
 import sys
@@ -11,6 +13,7 @@ from pathlib import Path
 
 from zara_lexer import Lexer
 from zara_parser import parse_source
+from zara_lr_parser import PRODUCTIONS, build_tables, parse_source_lr
 from zara_symbols import SymbolTable, SymbolTableError, ZaraStack
 
 SAMPLES = Path(__file__).parent / "samples"
@@ -128,6 +131,46 @@ def demo_parse(path: Path, show_ast: bool = False) -> None:
             print(ast.pretty())
 
 
+def demo_lr(path: Path, show_tree: bool = False) -> None:
+    tree, errors = parse_source_lr(path.read_text())
+    if errors:
+        print(f"  REJECTED: {errors[0]}")
+    else:
+        print("  ACCEPTED: program is syntactically valid")
+        if show_tree:
+            print(tree.pretty())
+
+
+def demo_lr_internals() -> None:
+    banner("WEEK 4 - Shift-reduce trace for:  int x = 1 - 2 * 3;")
+    trace: list = []
+    parse_source_lr("int x = 1 - 2 * 3;", trace)
+    print(f"{'stack (top 8 symbols)':<40} | {'next':<6} | action")
+    print("-" * 78)
+    print("\n".join(trace))
+    print("\nNote: after 'expr - expr' the lookahead '*' is SHIFTed (not reduced), so 2 * 3 groups first.")
+
+    t = build_tables()
+    banner("WEEK 4 - LR automaton and conflicts")
+    print(f"  {len(PRODUCTIONS) - 1} productions, {t.n_states} states, {len(t.conflicts)} conflicts "
+          f"(all resolved; none left unresolved, 0 reduce/reduce)")
+    by_kind = Counter("dangling else (default shift)" if "else" in c else
+                      "precedence / associativity" for c in t.conflicts)
+    for k, n in by_kind.items():
+        print(f"    {n:>3} x {k}")
+    print("\n  Dangling else, the one conflict precedence cannot decide:")
+    print("   ", next(c for c in t.conflicts if "else" in c))
+    print("  Sample precedence resolutions:")
+    for c in [c for c in t.conflicts if "expr -> expr - expr" in c and "'*'" in c or
+              "expr -> expr - expr" in c and "'-'" in c or "expr -> expr = expr" in c and "'='" in c]:
+        print("   ", c)
+
+    banner("WEEK 4 - Dangling else: 'if (a) if (b) x = 1; else x = 2;'")
+    tree, _ = parse_source_lr("if (a) if (b) x = 1; else x = 2;")
+    print("  else attaches to the NEAREST if (the inner ifStmt has 7 children, the outer 5):")
+    print(tree.pretty())
+
+
 def run_all() -> None:
     demo_symtable()
     banner("WEEK 2 - Lexer on samples/valid.zara (first 25 tokens)")
@@ -143,6 +186,13 @@ def run_all() -> None:
     for f in sorted(SAMPLES.glob("invalid*.zara")):
         print(f"{f.name}:")
         demo_parse(f)
+    banner("WEEK 4 - Bottom-up parser: valid program")
+    demo_lr(SAMPLES / "valid.zara")
+    banner("WEEK 4 - Bottom-up parser: invalid programs")
+    for f in sorted(SAMPLES.glob("invalid*.zara")):
+        print(f"{f.name}:")
+        demo_lr(f)
+    demo_lr_internals()
 
 
 def main(argv) -> None:
@@ -152,6 +202,10 @@ def main(argv) -> None:
         demo_lex(Path(argv[2]))
     elif len(argv) >= 3 and argv[1] == "parse":
         demo_parse(Path(argv[2]), "--ast" in argv)
+    elif len(argv) >= 3 and argv[1] == "lr":
+        demo_lr(Path(argv[2]), "--tree" in argv)
+    elif len(argv) >= 2 and argv[1] == "lrdemo":
+        demo_lr_internals()
     elif len(argv) >= 2 and argv[1] == "all":
         run_all()
     else:
